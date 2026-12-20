@@ -2,7 +2,7 @@
 [![license](https://img.shields.io/badge/MIT-red?style=for-the-badge&label=license&logo=opensourceinitiative&logoColor=white)](LICENSE)
 
 <h1>
-    <img src="https://wsrv.nl/?url=https://cdn.discordapp.com/avatars/1583966569422389372/3ceb1c2268aaceab4b3fcce06b8d992d.webp?size=1280&w=64&h=64&fit=cover&mask=circle" width="22" height="22" alt="Bot icon">
+    <img src="https://wsrv.nl/?url=https://cdn.discordapp.com/avatars/1583966569422389372/3ceb1c2268aaceab4b3fcce06b8d992d.webp?size=1280&w=64&h=64&fit=cover&mask=circle" width="24" height="24" alt="Bot icon">
     Beluga
 </h1>
 
