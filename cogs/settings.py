@@ -31,7 +31,7 @@ class GeneralSettingsView(discord.ui.LayoutView):
                     style=discord.ButtonStyle.link,
                     label='Github',
                     emoji='🐙',
-                    url='https://github.com/thendjuhbrct-git/o.o/'
+                    url='https://github.com/thendjuhbrct-git/Beluga/'
                 ),
             ),
         )
