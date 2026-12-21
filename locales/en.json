@@ -2,7 +2,15 @@
     "ping.response": "🏓 Pong !\n-# Latency: {latency} ms",
 
     "settings.button.general": "General",
+    "settings.button.w&f_msg": "Welcome and Farewell Messages",
     "settings.view_title": "Bot Settings",
     "settings.view_subtitle": "You can modify the bot settings for this server below. Changes take effect immediately after you interact with the settings options provided in the message.",
-    "settings.view_language": "Language (for the server)"
+    "settings.source_code": "Bot Source Code",
+    "settings.view_language": "Language (for the server)",
+    "settings.btn.disable": "Disable",
+    "settings.btn.enable": "Enable",
+    "settings.view_w_enabled": "Welcome messages",
+    "settins.view_w_channel": "Channel",
+    "settings.view_f_enabled": "Farewell messages",
+    "settins.view_f_channel": "Channel"
 }
