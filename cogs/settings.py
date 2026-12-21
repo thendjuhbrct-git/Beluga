@@ -43,6 +43,7 @@ class GeneralSettingsView(discord.ui.LayoutView):
         await set_value(interaction.guild.id, 'general', 'language', lng)
         await interaction.response.edit_message(view=GeneralSettingsView(interaction.locale.value))
 
+
 class Settings(commands.Cog):
     def __init__(self, bot: commands.Bot):
         self.bot = bot
