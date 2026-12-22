@@ -1,0 +1,8 @@
+{
+    "ping.response": "🏓 Pong !\n-# Latenz: {latency} ms",
+
+    "settings.button.general": "Allgemein",
+    "settings.view_title": "Bot-Einstellungen",
+    "settings.view_subtitle": "Sie können die Bot-Einstellungen für diesen Server unten ändern. Die Änderungen werden sofort wirksam, sobald Sie die in der Nachricht angebotenen Konfigurationsoptionen ausgewählt haben.",
+    "settings.view_language": "Sprache (für den Server)"
+}
