@@ -44,7 +44,7 @@ if args.dev:
         raise SystemExit(1)
     dev_guild = discord.Object(id=int(DEV_GUILD_ID))
 
-intents = discord.Intents.default()
+intents = discord.Intents.all()
 
 class Bot(commands.Bot):
     async def setup_hook(self) -> None:
