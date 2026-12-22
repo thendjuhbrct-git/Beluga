@@ -20,13 +20,9 @@ class BaseView(discord.ui.LayoutView):
             discord.ui.TextDisplay(f"### ⚙️ {i18n(lng, 'settings.view_title')}"),
             discord.ui.TextDisplay(i18n(lng, 'settings.view_subtitle')),
             discord.ui.ActionRow(*btn.values()),
-            discord.ui.Separator(visible=False, spacing=discord.SeparatorSpacing.small),
             discord.ui.Separator(spacing=discord.SeparatorSpacing.large),
-            discord.ui.Separator(visible=False, spacing=discord.SeparatorSpacing.small),
             *self.build_content(lng),
-            discord.ui.Separator(visible=False, spacing=discord.SeparatorSpacing.small),
             discord.ui.Separator(spacing=discord.SeparatorSpacing.large),
-            discord.ui.Separator(visible=False, spacing=discord.SeparatorSpacing.small),
             discord.ui.ActionRow(
                 discord.ui.Button(
                     style=discord.ButtonStyle.link,
@@ -49,14 +45,16 @@ class BaseView(discord.ui.LayoutView):
 
 
 class GeneralSettingsView(BaseView):
-    def __init__(self, lng: str) -> None:
+    def __init__(self, lng: str, row) -> None:
+        self.lng = lng
+        self.row = row
         super().__init__(page='general', lng=lng)
 
     def build_content(self, lng: str) -> list:
         self.language_select = discord.ui.Select(
             options=[
-                discord.SelectOption(label='Français', value='fr', emoji='🇫🇷', default=(lng == 'fr')),
-                discord.SelectOption(label='English', value='en', emoji='🇬🇧', default=(lng == 'en')),
+                discord.SelectOption(label=i18n(lng, 'settings.fr'), value='fr', emoji='🇫🇷', default=(self.row['language'] == 'fr')),
+                discord.SelectOption(label=i18n(lng, 'settings.en'), value='en', emoji='🇬🇧', default=(self.row['language'] == 'en')),
             ],
         )
         self.language_select.callback = self.change_language
@@ -105,15 +103,14 @@ class WFSettingsView(BaseView):
                discord.ui.TextDisplay(f"**{i18n(lng, 'settings.view_w_enabled')}**"),
                accessory=self.w_msg_enable_btn
             ),
-            discord.ui.TextDisplay(f"**{i18n(lng, 'settings.view_w_channel')}**"),
-            discord.ui.ActionRow(self.w_msg_channel_select),
-            discord.ui.Separator(),
             discord.ui.Section(
                 discord.ui.TextDisplay(f"**{i18n(lng, 'settings.view_f_enabled')}**"),
                 accessory=self.f_msg_enable_btn
             ),
             discord.ui.TextDisplay(f"**{i18n(lng, 'settings.view_f_channel')}**"),
             discord.ui.ActionRow(self.f_msg_channel_select),
+            discord.ui.TextDisplay(f"**{i18n(lng, 'settings.view_w_channel')}**"),
+            discord.ui.ActionRow(self.w_msg_channel_select),
         ]
 
     async def enable_w_msg(self, interaction: discord.Interaction) -> None:

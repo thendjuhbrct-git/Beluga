@@ -2,7 +2,24 @@
     "ping.response": "🏓 Pong !\n-# Latence: {latency} ms",
 
     "settings.button.general": "Général",
+    "settings.button.w&f_msg": "Messages de bienvenue et d'adieu",
     "settings.view_title": "Paramètres du bot",
     "settings.view_subtitle": "Vous pouvez modifier les paramètres du bot pour ce serveur ci-dessous. Les changements prennent effet immédiatement après que vous avez interagi avec les options de configuration proposées dans le message.",
-    "settings.view_language": "Langue (pour le serveur)"
+    "settings.source_code": "Code source du bot",
+    "settings.view_language": "Langue (pour le serveur)",
+    "settings.fr": "Français",
+    "settings.en": "Anglais",
+    "settings.btn.disable": "Désactiver",
+    "settings.btn.enable": "Activer",
+    "settings.view_w_enabled": "Messages de bienvenue",
+    "settings.view_w_channel": "Salon pour les messages de bienvenue",
+    "settings.view_f_enabled": "Messages d'adieu",
+    "settings.view_f_channel": "Salon pour les messages d'adieu",
+
+    "welcome.view_title": "Un nouveau membre vient d'arriver !",
+    "welcome.view_subtitle": "Bienvenue sur le serveur, {mention} ! Nous sommes ravis que tu aies décidé de nous rejoindre. Prends le temps de t'installer, de faire le tour des salons et n'hésite pas à te présenter : tout le monde a été nouveau un jour, et les questions sont toujours les bienvenues. On espère que tu te sentiras comme chez toi et que tu passeras de bons moments avec nous.",
+    "welcome.view_footer": "La communauté compte désormais {member_count} membres.",
+    "farewell.view_title": "Un membre vient de quitter le serveur...",
+    "farewell.view_subtitle": "Au revoir {mention}, et merci pour le temps passé avec nous et pour tout ce que tu as apporté à la communauté, petit ou grand. Notre porte reste ouverte : si l'envie te prend de revenir, tu seras toujours accueilli à bras ouverts. On te souhaite le meilleur pour la suite.",
+    "farewell.view_footer": "La communauté compte désormais {member_count} membres."
 }

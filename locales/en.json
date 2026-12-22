@@ -7,10 +7,19 @@
     "settings.view_subtitle": "You can modify the bot settings for this server below. Changes take effect immediately after you interact with the settings options provided in the message.",
     "settings.source_code": "Bot Source Code",
     "settings.view_language": "Language (for the server)",
+    "settings.fr": "French",
+    "settings.en": "English",
     "settings.btn.disable": "Disable",
     "settings.btn.enable": "Enable",
     "settings.view_w_enabled": "Welcome messages",
-    "settins.view_w_channel": "Channel",
+    "settings.view_w_channel": "Channel for welcome messages",
     "settings.view_f_enabled": "Farewell messages",
-    "settins.view_f_channel": "Channel"
+    "settings.view_f_channel": "Channel for farewell messages",
+
+    "welcome.view_title": "A new member has just arrived !",
+    "welcome.view_subtitle": "Welcome to the server, {mention}! We're really glad you decided to join us. Take a moment to settle in, look around the channels, and don't hesitate to introduce yourself: everyone here was new once, and questions are always welcome. We hope you'll feel at home and have a great time with us.",
+    "welcome.view_footer": "The community now has {member_count} members.",
+    "farewell.view_title": "A member has just left the server...",
+    "farewell.view_subtitle": "Goodbye {mention}, and thank you for the time you spent with us and for everything you brought to the community, big or small. Our door stays open: if you ever feel like coming back, you'll be welcome. We wish you all the best for whatever comes next.",
+    "farewell.view_footer": "The community now has {member_count} members."
 }

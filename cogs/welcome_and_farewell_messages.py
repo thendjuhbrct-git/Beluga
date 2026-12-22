@@ -10,7 +10,7 @@ class WelcomeView(discord.ui.LayoutView):
         container = discord.ui.Container(
             discord.ui.Section(
                 discord.ui.TextDisplay(content=f"### {i18n(lng, 'welcome.view_title')}"),
-                discord.ui.TextDisplay(content=i18n(lng, 'welcome.view_subtitle', mention=member.display_name)),
+                discord.ui.TextDisplay(content=i18n(lng, 'welcome.view_subtitle', mention=member.mention)),
                 accessory=discord.ui.Thumbnail(media=member.display_avatar.url),
             ),
             discord.ui.Separator(visible=True, spacing=discord.SeparatorSpacing.small),
@@ -55,7 +55,7 @@ class Messages(commands.Cog):
             if channel is None: return
         else: return
 
-        await channel.send(view=WelcomeView(member, language))
+        await channel.send(view=WelcomeView(member, language), silent=True)
 
     @commands.Cog.listener()
     async def on_member_remove(self, member: discord.Member) -> None:
@@ -71,7 +71,7 @@ class Messages(commands.Cog):
             if channel is None: return
         else: return
 
-        await channel.send(view=FarewellView(member, language))
+        await channel.send(view=FarewellView(member, language), silent=True)
 
 async def setup(bot: commands.Bot) -> None:
     await bot.add_cog(Messages(bot))
