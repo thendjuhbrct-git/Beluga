@@ -2,7 +2,24 @@
     "ping.response": "🏓 Pong !\n-# Latence: {latency} ms",
 
     "settings.button.general": "General",
+    "settings.button.w&f_msg": "Mensajes de bienvenida y de despedida",
     "settings.view_title": "Configuración del bot",
-    "settings.view_subtitle": "Puede modificar los parámetros del bot para este servidor a continuación. Los cambios surten efecto inmediatamente después de interactuar con las opciones de configuración propuestas en el mensaje.",
-    "settings.view_language": "Idioma (para el servidor)"
+    "settings.view_subtitle": "A continuación puedes modificar los parámetros del bot para este servidor. Los cambios surtirán efecto inmediatamente después de que hayas interactuado con las opciones de configuración que aparecen en el mensaje.",
+    "settings.source_code": "Código fuente del bot",
+    "settings.view_language": "Idioma (para el servidor)",
+    "settings.fr": "Francés",
+    "settings.en": "Inglés",
+    "settings.btn.disable": "Desactivar",
+    "settings.btn.enable": "Activar",
+    "settings.view_w_enabled": "Mensajes de bienvenida",
+    "settings.view_w_channel": "Sala para los mensajes de bienvenida",
+    "settings.view_f_enabled": "Mensajes de despedida",
+    "settings.view_f_channel": "Sala para los mensajes de despedida",
+
+    "welcome.view_title": "¡Acaba de llegar un nuevo miembro!",
+    "welcome.view_subtitle": "¡Bienvenido al servidor, {mention}! Estamos encantados de que hayas decidido unirte a nosotros. Tómate tu tiempo para instalarte, echa un vistazo a los salones y no dudes en presentarte: todo el mundo ha sido nuevo alguna vez, y las preguntas siempre son bienvenidas. Esperamos que te sientas como en casa y que lo pases muy bien con nosotros",
+    "welcome.view_footer": "La comunidad cuenta ahora con {member_count} miembros.",
+    "farewell.view_title": "Un miembro acaba de salir del servidor...",
+    "farewell.view_subtitle": "Adiós, {mention}, y gracias por el tiempo que has pasado con nosotros y por todo lo que has aportado a la comunidad, ya sea grande o pequeño. Nuestra puerta sigue abierta: si te apetece volver, siempre te recibiremos con los brazos abiertos. Te deseamos lo mejor para el futuro.",
+    "farewell.view_footer": "La comunidad cuenta ahora con {member_count} miembros."
 }

@@ -1,8 +1,25 @@
 {
-    "ping.response": "🏓 Pong !\n-# Latenz: {latency} ms",
+    "ping.response": "🏓 Pong !\n-# Latence: {latency} ms",
 
-    "settings.button.general": "Allgemein",
+    "settings.button.general": "Allgemeines",
+    "settings.button.w&f_msg": "Begrüßungs- und Abschiedsbotschaften",
     "settings.view_title": "Bot-Einstellungen",
     "settings.view_subtitle": "Sie können die Bot-Einstellungen für diesen Server unten ändern. Die Änderungen werden sofort wirksam, sobald Sie die in der Nachricht angebotenen Konfigurationsoptionen ausgewählt haben.",
-    "settings.view_language": "Sprache (für den Server)"
+    "settings.source_code": "Quellcode des Bots",
+    "settings.view_language": "Sprache (für den Server)",
+    "settings.fr": "Französisch",
+    "settings.en": "Englisch",
+    "settings.btn.disable": "Deaktivieren",
+    "settings.btn.enable": "Aktivieren",
+    "settings.view_w_enabled": "Begrüßungsbotschaften",
+    "settings.view_w_channel": "Forum für Begrüßungsbeiträge",
+    "settings.view_f_enabled": "Abschiedsbotschaften",
+    "settings.view_f_channel": "Forum für Abschiedsbotschaften",
+
+    "welcome.view_title": "Ein neues Mitglied ist gerade angekommen!",
+    "welcome.view_subtitle": "Ein neues Mitglied ist gerade dazugekommen! Herzlich willkommen auf dem Server, {mention}! Wir freuen uns sehr, dass du dich entschieden hast, zu uns zu kommen. Nimm dir Zeit, dich einzuleben, schau dich in den Chats um und zögere nicht, dich vorzustellen: Jeder war einmal neu hier, und Fragen sind immer willkommen. Wir hoffen, dass du dich bei uns wie zu Hause fühlst und eine schöne Zeit mit uns verbringst.",
+    "welcome.view_footer": "Die Community zählt nun {member_count} Mitglieder.",
+    "farewell.view_title": "Ein Mitglied hat gerade den Server verlassen...",
+    "farewell.view_subtitle": "Auf Wiedersehen, {mention}, und vielen Dank für die Zeit, die du mit uns verbracht hast, und für alles, was du der Community gegeben hast – egal, ob im Kleinen oder im Großen. Unsere Tür bleibt offen: Solltest du einmal Lust haben, zurückzukommen, wirst du immer mit offenen Armen empfangen. Wir wünschen dir alles Gute für die Zukunft.",
+    "farewell.view_footer": "Die Community zählt nun {member_count} Mitglieder."
 }
