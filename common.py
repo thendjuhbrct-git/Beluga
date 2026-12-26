@@ -114,17 +114,26 @@ async def set_value(guild_id: int, table: str, column: str, value) -> None:
         raise ValueError(f'Cannot write to {table}.{column} : {e}') from e
     await connection.commit()
 
-async def get_row(guild_id: int, table: str) -> aiosqlite.Row | None:
+async def get_row(guild_id: int, table: str) -> aiosqlite.Row:
     _check_name(table)
     log.debug('get_row() called with guild_id=%r, table=%r', guild_id, table)
 
     try:
-        async with _connection().execute(
-            f'SELECT * FROM "{table}" WHERE guild_id = ?', (guild_id,)
-        ) as c:
-            return await c.fetchone()
-    except aiosqlite.OperationalError as e:
-        raise ValueError(f'Cannot read from {table} : {e}')
+        async with _connection().execute(f'SELECT * FROM "{table}" WHERE guild_id = ?', (guild_id,)) as c:
+            row = await c.fetchone()
+
+        if row is None:
+            await _connection().execute(f'INSERT INTO "{table}" (guild_id) VALUES (?) ON CONFLICT DO NOTHING', (guild_id,))
+            await _connection().commit()
+
+            async with _connection().execute(f'SELECT * FROM "{table}" WHERE guild_id = ?', (guild_id,)) as c:
+                row = await c.fetchone()
+    except (aiosqlite.OperationalError, aiosqlite.IntegrityError) as e:
+        raise ValueError(f'Cannot get row from {table} : {e}')
+
+    if row is None:
+        raise ValueError(f'Cannot create row in {table}')
+    return row
 
 DEFAULT_LANGUAGE = 'en'
 

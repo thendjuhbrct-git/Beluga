@@ -1,8 +1,31 @@
+from collections.abc import Callable
+
 import discord
 from discord import app_commands
 from discord.ext import commands
 
 from common import set_value, get_row, i18n
+
+class TextModal(discord.ui.Modal):
+    def __init__(self, *, lng: str, table: str, field: str, current: str | None, max_length: int, view_class: Callable[..., discord.ui.LayoutView]) -> None:
+        super().__init__(title=i18n(lng, f'settings.modal.{field}'))
+        self.table = table
+        self.field = field
+        self.view_class = view_class
+
+        self.text_input = discord.ui.TextInput(
+            style=discord.TextStyle.paragraph,
+            default=current,
+            max_length=max_length,
+        )
+        self.add_item(discord.ui.Label(text=i18n(lng, f'settings.modal.{field}'), component=self.text_input))
+
+    async def on_submit(self, interaction: discord.Interaction) -> None:
+        if interaction.guild is None: return
+        await set_value(interaction.guild.id, self.table, self.field, self.text_input.value)
+
+        row = await get_row(interaction.guild.id, self.table)
+        await interaction.response.edit_message(view=self.view_class(interaction.locale.value, row))
 
 class BaseView(discord.ui.LayoutView):
     def __init__(self, *, page: str, lng: str) -> None:
@@ -10,24 +33,26 @@ class BaseView(discord.ui.LayoutView):
 
         btn = {
             'general': discord.ui.Button(style=(discord.ButtonStyle.primary if page=='general' else discord.ButtonStyle.secondary), label=i18n(lng, 'settings.button.general'), emoji='📂' if page=='general' else '📁', disabled=page=='general'),
-            'w&f': discord.ui.Button(style=(discord.ButtonStyle.primary if page=='w&f' else discord.ButtonStyle.secondary), label=i18n(lng, 'settings.button.w&f_msg'), emoji='📂' if page=='w&f' else '📁', disabled=page=='w&f'),
+            'welcome_messages': discord.ui.Button(style=(discord.ButtonStyle.primary if page=='welcome_messages' else discord.ButtonStyle.secondary), label=i18n(lng, 'settings.button.welcome_messages'), emoji='📂' if page=='welcome_messages' else '📁', disabled=page=='welcome_messages'),
+            'farewell_messages': discord.ui.Button(style=(discord.ButtonStyle.primary if page=='farewell_messages' else discord.ButtonStyle.secondary), label=i18n(lng, 'settings.button.farewell_messages'), emoji='📂' if page=='farewell_messages' else '📁', disabled=page=='farewell_messages'),
         }
 
-        btn['general'].callback = self.general_view
-        btn['w&f'].callback = self.wf_view
+        btn['general'].callback = self.general_settings
+        btn['welcome_messages'].callback = self.welcome_settings
+        btn['farewell_messages'].callback = self.farewell_settings
 
         container = discord.ui.Container(
-            discord.ui.TextDisplay(f"### ⚙️ {i18n(lng, 'settings.view_title')}"),
+            discord.ui.TextDisplay(f"### {i18n(lng, 'settings.view_title')}"),
             discord.ui.TextDisplay(i18n(lng, 'settings.view_subtitle')),
             discord.ui.ActionRow(*btn.values()),
-            discord.ui.Separator(spacing=discord.SeparatorSpacing.large),
+            discord.ui.Separator(),
             *self.build_content(lng),
-            discord.ui.Separator(spacing=discord.SeparatorSpacing.large),
+            discord.ui.Separator(),
             discord.ui.ActionRow(
                 discord.ui.Button(
                     style=discord.ButtonStyle.link,
                     label=i18n(lng, 'settings.source_code'),
-                    url='https://github.com/thendjuhbrct-git/Beluga/',
+                    url='https://github.com/thendjuhbrct-git/Beluga',
                 ),
             ),
         )
@@ -35,14 +60,19 @@ class BaseView(discord.ui.LayoutView):
         self.add_item(container)
 
     def build_content(self, lng: str) -> list:
-        return [] 
+        return []
 
-    async def general_view(self, interaction: discord.Interaction) -> None:
-        await interaction.response.edit_message(view=GeneralSettingsView(interaction.locale.value))
+    async def general_settings(self, interaction: discord.Interaction) -> None:
+        if interaction.guild is None: return
+        await interaction.response.edit_message(view=GeneralSettingsView(interaction.locale.value, await get_row(interaction.guild.id, 'general')))
 
-    async def wf_view(self, interaction: discord.Interaction) -> None:
-        await interaction.response.edit_message(view=WFSettingsView(interaction.locale.value, await get_row(interaction.guild.id, 'welcome_and_farewell_messages'))) 
+    async def welcome_settings(self, interaction: discord.Interaction) -> None:
+        if interaction.guild is None: return
+        await interaction.response.edit_message(view=WelcomeMessagesSettingsView(interaction.locale.value, await get_row(interaction.guild.id, 'welcome_messages')))
 
+    async def farewell_settings(self, interaction: discord.Interaction) -> None:
+        if interaction.guild is None: return
+        await interaction.response.edit_message(view=FarewellMessagesSettingsView(interaction.locale.value, await get_row(interaction.guild.id, 'farewell_messages')))
 
 class GeneralSettingsView(BaseView):
     def __init__(self, lng: str, row) -> None:
@@ -53,8 +83,10 @@ class GeneralSettingsView(BaseView):
     def build_content(self, lng: str) -> list:
         self.language_select = discord.ui.Select(
             options=[
-                discord.SelectOption(label=i18n(lng, 'settings.fr'), value='fr', emoji='🇫🇷', default=(self.row['language'] == 'fr')),
                 discord.SelectOption(label=i18n(lng, 'settings.en'), value='en', emoji='🇬🇧', default=(self.row['language'] == 'en')),
+                discord.SelectOption(label=i18n(lng, 'settings.fr'), value='fr', emoji='🇫🇷', default=(self.row['language'] == 'fr')),
+                discord.SelectOption(label=i18n(lng, 'settings.es'), value='es', emoji='🇪🇸', default=(self.row['language'] == 'es')),
+                discord.SelectOption(label=i18n(lng, 'settings.de'), value='de', emoji='🇩🇪', default=(self.row['language'] == 'de')),
             ],
         )
         self.language_select.callback = self.change_language
@@ -65,83 +97,241 @@ class GeneralSettingsView(BaseView):
         ]
 
     async def change_language(self, interaction: discord.Interaction) -> None:
+        if interaction.guild is None: return 
         new_lng = self.language_select.values[0]
         await set_value(interaction.guild.id, 'general', 'language', new_lng)
-        await interaction.response.edit_message(view=GeneralSettingsView(interaction.locale.value))
+        await interaction.response.edit_message(view=GeneralSettingsView(interaction.locale.value, await get_row(interaction.guild.id, 'general')))
 
-
-class WFSettingsView(BaseView):
+class WelcomeMessagesSettingsView(BaseView):
     def __init__(self, lng: str, row) -> None:
         self.lng = lng
         self.row = row
-        super().__init__(page='w&f', lng=lng)
+        super().__init__(page='welcome_messages', lng=lng)
 
-    def build_content(self, lng: str):
-        self.w_msg_enable_btn = discord.ui.Button(style=discord.ButtonStyle.danger if self.row['welcome_messages_enabled'] else discord.ButtonStyle.green, label=i18n(lng, 'settings.btn.disable') if self.row['welcome_messages_enabled'] else i18n(lng, 'settings.btn.enable'))
-        self.w_msg_enable_btn.callback = self.enable_w_msg
-        self.f_msg_enable_btn = discord.ui.Button(style=discord.ButtonStyle.danger if self.row['farewell_messages_enabled'] else discord.ButtonStyle.green, label=i18n(lng, 'settings.btn.disable') if self.row['farewell_messages_enabled'] else i18n(lng, 'settings.btn.enable'))
-        self.f_msg_enable_btn.callback = self.enable_f_msg
+    def build_content(self, lng: str) -> list:
+        self.enable_button = discord.ui.Button(style=discord.ButtonStyle.danger if self.row['enabled'] else discord.ButtonStyle.green, label=i18n(lng, 'settings.btn.disable') if self.row['enabled'] else i18n(lng, 'settings.btn.enable'))
+        self.enable_button.callback = self.enable
 
-        self.w_msg_channel_select = discord.ui.ChannelSelect(
+        self.channel_select = discord.ui.ChannelSelect(
             channel_types=[discord.ChannelType.text],
-            default_values=[discord.Object(id=self.row['welcome_messages_channel_id'], type=discord.abc.GuildChannel)] if self.row['welcome_messages_channel_id'] else [],
+            default_values=[discord.Object(id=self.row['channel_id'], type=discord.abc.GuildChannel)] if self.row['channel_id'] else [],
             max_values=1,
-            disabled=not self.row['welcome_messages_enabled']
+            disabled=not self.row['enabled']
         )
-        self.w_msg_channel_select.callback = self.channel_w_msg
+        self.channel_select.callback = self.change_channel
+
+        self.ignore_bots_button = discord.ui.Button(style=discord.ButtonStyle.danger if self.row['ignore_bots'] else discord.ButtonStyle.green, label=i18n(lng, 'settings.btn.disable') if self.row['ignore_bots'] else i18n(lng, 'settings.btn.enable'))
+        self.ignore_bots_button.callback = self.ignore_bots
+
+        self.edit_title_button = discord.ui.Button(style=discord.ButtonStyle.secondary, label=i18n(lng, 'settings.btn.edit'), disabled=not self.row['enabled'])
+        self.edit_title_button.callback = self.change_title
+
+        self.edit_subtitle_button = discord.ui.Button(style=discord.ButtonStyle.secondary, label=i18n(lng, 'settings.btn.edit'), disabled=not self.row['enabled'])
+        self.edit_subtitle_button.callback = self.change_subtitle
+
+        self.edit_footer_button = discord.ui.Button(style=discord.ButtonStyle.secondary, label=i18n(lng, 'settings.btn.edit'), disabled=not self.row['enabled'])
+        self.edit_footer_button.callback = self.change_footer
         
-        self.f_msg_channel_select = discord.ui.ChannelSelect(
-            channel_types=[discord.ChannelType.text],
-            default_values=[discord.Object(id=self.row['farewell_messages_channel_id'], type=discord.abc.GuildChannel)] if self.row['farewell_messages_channel_id'] else [],
-            max_values=1,
-            disabled=not self.row['farewell_messages_enabled']
-        )
-        self.f_msg_channel_select.callback = self.channel_f_msg
-
         return [
             discord.ui.Section(
-               discord.ui.TextDisplay(f"**{i18n(lng, 'settings.view_w_enabled')}**"),
-               accessory=self.w_msg_enable_btn
+                discord.ui.TextDisplay(f"**{i18n(lng, 'settings.view_enabled')}**"),
+                accessory=self.enable_button
+            ),
+            discord.ui.TextDisplay(f"**{i18n(lng, 'settings.view_channel')}**"),
+            discord.ui.ActionRow(self.channel_select),
+            discord.ui.Section(
+                discord.ui.TextDisplay(f"**{i18n(lng, 'settings.view_edit_title')}**"),
+                discord.ui.TextDisplay(f"> {self.row['title']}"),
+                accessory=self.edit_title_button
             ),
             discord.ui.Section(
-                discord.ui.TextDisplay(f"**{i18n(lng, 'settings.view_f_enabled')}**"),
-                accessory=self.f_msg_enable_btn
+                discord.ui.TextDisplay(f"**{i18n(lng, 'settings.view_edit_subtitle')}**"),
+                discord.ui.TextDisplay(f"> {self.row['subtitle']}"),
+                accessory=self.edit_subtitle_button
             ),
-            discord.ui.TextDisplay(f"**{i18n(lng, 'settings.view_f_channel')}**"),
-            discord.ui.ActionRow(self.f_msg_channel_select),
-            discord.ui.TextDisplay(f"**{i18n(lng, 'settings.view_w_channel')}**"),
-            discord.ui.ActionRow(self.w_msg_channel_select),
+            discord.ui.Section(
+                discord.ui.TextDisplay(f"**{i18n(lng, 'settings.view_edit_footer')}**"),
+                discord.ui.TextDisplay(f"> {self.row['footer']}"),
+                accessory=self.edit_footer_button
+            ),
         ]
 
-    async def enable_w_msg(self, interaction: discord.Interaction) -> None:
-        await set_value(interaction.guild.id, 'welcome_and_farewell_messages', 'welcome_messages_enabled', not (await get_row(interaction.guild.id, 'welcome_and_farewell_messages'))['welcome_messages_enabled'])
-        await interaction.response.edit_message(view=WFSettingsView(interaction.locale.value, await get_row(interaction.guild.id, 'welcome_and_farewell_messages')))
+    async def enable(self, interaction: discord.Interaction) -> None:
+        if interaction.guild is None: return
+        await set_value(interaction.guild.id, 'welcome_messages', 'enabled', not (await get_row(interaction.guild.id, 'welcome_messages'))['enabled'])
+        await interaction.response.edit_message(view=WelcomeMessagesSettingsView(interaction.locale.value, await get_row(interaction.guild.id, 'welcome_messages')))
 
-    async def enable_f_msg(self, interaction: discord.Interaction) -> None:
-        await set_value(interaction.guild.id, 'welcome_and_farewell_messages', 'farewell_messages_enabled', not (await get_row(interaction.guild.id, 'welcome_and_farewell_messages'))['farewell_messages_enabled'])
-        await interaction.response.edit_message(view=WFSettingsView(interaction.locale.value, await get_row(interaction.guild.id, 'welcome_and_farewell_messages')))
+    async def ignore_bots(self, interaction: discord.Interaction) -> None:
+        if interaction.guild is None: return
+        await set_value(interaction.guild.id, 'welcome_messages', 'ignore_bots', not (await get_row(interaction.guild.id, 'welcome_messages'))['ignore_bots'])
+        await interaction.response.edit_message(view=WelcomeMessagesSettingsView(interaction.locale.value, await get_row(interaction.guild.id, 'welcome_messages')))
 
-    async def channel_w_msg(self, interaction: discord.Interaction) -> None:
-        channel =  self.w_msg_channel_select.values[0]
-        await set_value(interaction.guild.id, 'welcome_and_farewell_messages', 'welcome_messages_channel_id', channel.id)
-        await interaction.response.edit_message(view=WFSettingsView(interaction.locale.value, await get_row(interaction.guild.id, 'welcome_and_farewell_messages')))
+    async def change_channel(self, interaction: discord.Interaction) -> None:
+        if interaction.guild is None: return
+        channel =  self.channel_select.values[0]
+        await set_value(interaction.guild.id, 'welcome_messages', 'channel_id', channel.id)
+        await interaction.response.edit_message(view=WelcomeMessagesSettingsView(interaction.locale.value, await get_row(interaction.guild.id, 'welcome_messages')))
 
-    async def channel_f_msg(self, interaction: discord.Interaction) -> None:
-        channel =  self.f_msg_channel_select.values[0]
-        await set_value(interaction.guild.id, 'welcome_and_farewell_messages', 'farewell_messages_channel_id', channel.id)
-        await interaction.response.edit_message(view=WFSettingsView(interaction.locale.value, await get_row(interaction.guild.id, 'welcome_and_farewell_messages')))
+
+    async def change_title(self, interaction: discord.Interaction) -> None:
+        if interaction.guild is None: return
+        await interaction.response.send_modal(TextModal(
+            lng=self.lng,
+            table='welcome_messages',
+            field='title',
+            current=self.row['title'],
+            max_length=200,
+            view_class=WelcomeMessagesSettingsView
+        ))
+
+    async def change_subtitle(self, interaction: discord.Interaction) -> None:
+        if interaction.guild is None: return
+        await interaction.response.send_modal(TextModal(
+            lng=self.lng,
+            table='welcome_messages',
+            field='subtitle',
+            current=self.row['subtitle'],
+            max_length=200,
+            view_class=WelcomeMessagesSettingsView
+        ))
+
+    async def change_footer(self, interaction: discord.Interaction) -> None:
+        if interaction.guild is None: return
+        await interaction.response.send_modal(TextModal(
+            lng=self.lng,
+            table='welcome_messages',
+            field='footer',
+            current=self.row['footer'],
+            max_length=200,
+            view_class=WelcomeMessagesSettingsView
+        ))
+
+class FarewellMessagesSettingsView(BaseView):
+    def __init__(self, lng: str, row) -> None:
+        self.lng = lng
+        self.row = row
+        super().__init__(page='farewell_messages', lng=lng)
+
+    def build_content(self, lng: str) -> list:
+        self.enable_button = discord.ui.Button(style=discord.ButtonStyle.danger if self.row['enabled'] else discord.ButtonStyle.green, label=i18n(lng, 'settings.btn.disable') if self.row['enabled'] else i18n(lng, 'settings.btn.enable'))
+        self.enable_button.callback = self.enable
+
+        self.channel_select = discord.ui.ChannelSelect(
+            channel_types=[discord.ChannelType.text],
+            default_values=[discord.Object(id=self.row['channel_id'], type=discord.abc.GuildChannel)] if self.row['channel_id'] else [],
+            max_values=1,
+            disabled=not self.row['enabled']
+        )
+        self.channel_select.callback = self.change_channel
+
+        self.ignore_bots_button = discord.ui.Button(style=discord.ButtonStyle.danger if self.row['ignore_bots'] else discord.ButtonStyle.green, label=i18n(lng, 'settings.btn.disable') if self.row['ignore_bots'] else i18n(lng, 'settings.btn.enable'))
+        self.ignore_bots_button.callback = self.ignore_bots
+
+        self.edit_title_button = discord.ui.Button(style=discord.ButtonStyle.secondary, label=i18n(lng, 'settings.btn.edit'), disabled=not self.row['enabled'])
+        self.edit_title_button.callback = self.change_title
+
+        self.edit_subtitle_button = discord.ui.Button(style=discord.ButtonStyle.secondary, label=i18n(lng, 'settings.btn.edit'), disabled=not self.row['enabled'])
+        self.edit_subtitle_button.callback = self.change_subtitle
+
+        self.edit_footer_button = discord.ui.Button(style=discord.ButtonStyle.secondary, label=i18n(lng, 'settings.btn.edit'), disabled=not self.row['enabled'])
+        self.edit_footer_button.callback = self.change_footer
+        
+        return [
+            discord.ui.Section(
+                discord.ui.TextDisplay(f"**{i18n(lng, 'settings.view_enabled')}**"),
+                accessory=self.enable_button
+            ),
+            discord.ui.TextDisplay(f"**{i18n(lng, 'settings.view_channel')}**"),
+            discord.ui.ActionRow(self.channel_select),
+            discord.ui.Section(
+                discord.ui.TextDisplay(f"**{i18n(lng, 'settings.view_edit_title')}**"),
+                discord.ui.TextDisplay(f"> {self.row['title']}"),
+                accessory=self.edit_title_button
+            ),
+            discord.ui.Section(
+                discord.ui.TextDisplay(f"**{i18n(lng, 'settings.view_edit_subtitle')}**"),
+                discord.ui.TextDisplay(f"> {self.row['subtitle']}"),
+                accessory=self.edit_subtitle_button
+            ),
+            discord.ui.Section(
+                discord.ui.TextDisplay(f"**{i18n(lng, 'settings.view_edit_footer')}**"),
+                discord.ui.TextDisplay(f"> {self.row['footer']}"),
+                accessory=self.edit_footer_button
+            ),
+        ]
+
+    async def enable(self, interaction: discord.Interaction) -> None:
+        if interaction.guild is None: return
+        await set_value(interaction.guild.id, 'farewell_messages', 'enabled', not (await get_row(interaction.guild.id, 'farewell_messages'))['enabled'])
+        await interaction.response.edit_message(view=FarewellMessagesSettingsView(interaction.locale.value, await get_row(interaction.guild.id, 'farewell_messages')))
+
+    async def ignore_bots(self, interaction: discord.Interaction) -> None:
+        if interaction.guild is None: return
+        await set_value(interaction.guild.id, 'farewell_messages', 'ignore_bots', not (await get_row(interaction.guild.id, 'farewell_messages'))['ignore_bots'])
+        await interaction.response.edit_message(view=FarewellMessagesSettingsView(interaction.locale.value, await get_row(interaction.guild.id, 'farewell_messages')))
+
+    async def change_channel(self, interaction: discord.Interaction) -> None:
+        if interaction.guild is None: return
+        channel =  self.channel_select.values[0]
+        await set_value(interaction.guild.id, 'farewell_messages', 'channel_id', channel.id)
+        await interaction.response.edit_message(view=FarewellMessagesSettingsView(interaction.locale.value, await get_row(interaction.guild.id, 'farewell_messages')))
+
+    async def change_title(self, interaction: discord.Interaction) -> None:
+        if interaction.guild is None: return
+        await interaction.response.send_modal(TextModal(
+            lng=self.lng,
+            table='farewell_messages',
+            field='title',
+            current=self.row['title'],
+            max_length=200,
+            view_class=FarewellMessagesSettingsView
+        ))
+
+    async def change_subtitle(self, interaction: discord.Interaction) -> None:
+        if interaction.guild is None: return
+        await interaction.response.send_modal(TextModal(
+            lng=self.lng,
+            table='farewell_messages',
+            field='subtitle',
+            current=self.row['subtitle'],
+            max_length=200,
+            view_class=FarewellMessagesSettingsView
+        ))
+
+    async def change_footer(self, interaction: discord.Interaction) -> None:
+        if interaction.guild is None: return
+        await interaction.response.send_modal(TextModal(
+            lng=self.lng,
+            table='farewell_messages',
+            field='footer',
+            current=self.row['footer'],
+            max_length=200,
+            view_class=FarewellMessagesSettingsView
+        ))
+
+VIEWS = {
+    'general': GeneralSettingsView,
+    'welcome_messages': WelcomeMessagesSettingsView,
+    'farewell_messages': FarewellMessagesSettingsView,
+}
 
 class Settings(commands.Cog):
     def __init__(self, bot: commands.Bot):
         self.bot = bot
 
-    @app_commands.command(name='settings', description='Allows modification of bot settings related to the server')
+    @app_commands.command(name='settings', description='Allow modification of bot settings related to the server')
+    @app_commands.choices(page=[
+        app_commands.Choice(name='General', value='general'),
+        app_commands.Choice(name='Welcome messages', value='welcome_messages'),
+        app_commands.Choice(name='Farewell messages', value='farewell_messages'),
+    ])
     @app_commands.guild_only()
     @app_commands.default_permissions(manage_guild=True)
-    async def settings(self, interaction: discord.Interaction) -> None:
-        row = await get_row(interaction.guild.id, 'general')
-        await interaction.response.send_message(view=GeneralSettingsView(interaction.locale.value), ephemeral=True)
+    async def settings(self, interaction: discord.Interaction, page: str = 'general') -> None:
+        if interaction.guild is None: return
+        row = await get_row(interaction.guild.id, page)
+        view = VIEWS[page](interaction.locale.value, row)
+        await interaction.response.send_message(view=view, ephemeral=True)
 
 async def setup(bot: commands.Bot) -> None:
     await bot.add_cog(Settings(bot))
-    
