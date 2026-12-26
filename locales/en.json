@@ -1,4 +1,6 @@
 {
+    "partnership.view_title": "New partnership!",
+    "partnership.guild_link": "Join the server",
     "ping.response": "🏓 Pong!\n-# Latency: {latency} ms",
     "settings.button.general": "General",
     "settings.button.welcome_messages": "Welcome messages",
