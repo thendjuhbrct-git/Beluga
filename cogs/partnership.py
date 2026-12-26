@@ -13,12 +13,12 @@ INVITE_PATTERN = re.compile(
 )
 
 class View(discord.ui.LayoutView):
-    def __init__(self, role: discord.Role, link: str, lng: str) -> None:
+    def __init__(self, role: discord.Role | None, link: str, lng: str) -> None:
         super().__init__()
 
         container = discord.ui.Container(
             discord.ui.TextDisplay(f"### {i18n(lng, 'partnership.view_title')}"),
-            discord.ui.TextDisplay(f'> {role.mention}'),
+            *([discord.ui.TextDisplay(f'> {role.mention}')] if role else []),
             discord.ui.Separator(),
             discord.ui.ActionRow(
                 discord.ui.Button(
@@ -28,6 +28,8 @@ class View(discord.ui.LayoutView):
                 )
             )
         )
+
+        self.add_item(container)
 
 class Partnership(commands.Cog):
     def __init__(self, bot: commands.Bot) -> None:
@@ -40,8 +42,12 @@ class Partnership(commands.Cog):
         lng = (await get_row(message.guild.id, 'general'))['language']
         row = await get_row(message.guild.id, 'partnership')
 
-        lnks = str(INVITE_PATTERN.findall(message.content))
+        lnks = INVITE_PATTERN.findall(message.content)
         if not lnks: return
+
+        lnk = lnks[0]
+        if not lnk.lower().startswith('http'):
+            lnk = f'https://{lnk}'
 
         if not row['enabled']: return
 
@@ -49,8 +55,10 @@ class Partnership(commands.Cog):
             channel = message.guild.get_channel(row['channel_id'])
             if not isinstance(channel, discord.TextChannel): return
         else: return
+
+        role = message.guild.get_role(row['ping_role_id'])
         
-        await message.reply(view=View(row['ping'], lnks, lng), allowed_mentions=discord.AllowedMentions(users=False, roles=True, everyone=False))
+        await message.reply(view=View(role, lnk, lng), allowed_mentions=discord.AllowedMentions(users=False, roles=True, everyone=False))
 
 async def setup(bot: commands.Bot) -> None:
     await bot.add_cog(Partnership(bot))
