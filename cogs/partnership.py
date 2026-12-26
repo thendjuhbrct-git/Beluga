@@ -50,7 +50,7 @@ class Partnership(commands.Cog):
             if not isinstance(channel, discord.TextChannel): return
         else: return
         
-        await message.reply(view=View(row['ping'], lnks, lng))
+        await message.reply(view=View(row['ping'], lnks, lng), allowed_mentions=discord.AllowedMentions(users=False, roles=True, everyone=False))
 
 async def setup(bot: commands.Bot) -> None:
     await bot.add_cog(Partnership(bot))
