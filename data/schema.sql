@@ -22,3 +22,10 @@ CREATE TABLE IF NOT EXISTS farewell_messages (
     subtitle TEXT NOT NULL DEFAULT '$user_display_name has left $server_name. We wish them all the best.',
     footer TEXT NOT NULL DEFAULT 'There are now $server_member_count of us on the server'
 );
+
+CREATE TABLE IF NOT EXISTS partnership (
+    guild_id INTEGER PRIMARY KEY,
+    enabled INTEGER NOT NULL DEFAULT 0,
+    channel_id INTEGER,
+    ping_role_id INTEGER
+);

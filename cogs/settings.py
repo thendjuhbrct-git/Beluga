@@ -35,11 +35,13 @@ class BaseView(discord.ui.LayoutView):
             'general': discord.ui.Button(style=(discord.ButtonStyle.primary if page=='general' else discord.ButtonStyle.secondary), label=i18n(lng, 'settings.button.general'), emoji='📂' if page=='general' else '📁', disabled=page=='general'),
             'welcome_messages': discord.ui.Button(style=(discord.ButtonStyle.primary if page=='welcome_messages' else discord.ButtonStyle.secondary), label=i18n(lng, 'settings.button.welcome_messages'), emoji='📂' if page=='welcome_messages' else '📁', disabled=page=='welcome_messages'),
             'farewell_messages': discord.ui.Button(style=(discord.ButtonStyle.primary if page=='farewell_messages' else discord.ButtonStyle.secondary), label=i18n(lng, 'settings.button.farewell_messages'), emoji='📂' if page=='farewell_messages' else '📁', disabled=page=='farewell_messages'),
+            'partnership': discord.ui.Button(style=(discord.ButtonStyle.primary if page=='partnership' else discord.ButtonStyle.secondary), label=i18n(lng, 'settings.button.parntership'), emoji='📂' if page=='partnership' else '📁', disabled=page=='partnership'),
         }
 
         btn['general'].callback = self.general_settings
         btn['welcome_messages'].callback = self.welcome_settings
         btn['farewell_messages'].callback = self.farewell_settings
+        btn['partnership'].callback = self.partnership_settings
 
         container = discord.ui.Container(
             discord.ui.TextDisplay(f"### {i18n(lng, 'settings.view_title')}"),
@@ -73,6 +75,10 @@ class BaseView(discord.ui.LayoutView):
     async def farewell_settings(self, interaction: discord.Interaction) -> None:
         if interaction.guild is None: return
         await interaction.response.edit_message(view=FarewellMessagesSettingsView(interaction.locale.value, await get_row(interaction.guild.id, 'farewell_messages')))
+
+    async def partnership_settings(self, interaction: discord.Interaction) -> None:
+        if interaction.guild is None: return
+        await interaction.response.edit_message(view=PartnershipSettingsView(interaction.locale.value, await get_row(interaction.guild.id, 'partnership')))
 
 class GeneralSettingsView(BaseView):
     def __init__(self, lng: str, row) -> None:
@@ -309,10 +315,66 @@ class FarewellMessagesSettingsView(BaseView):
             view_class=FarewellMessagesSettingsView
         ))
 
+
+class PartnershipSettingsView(BaseView):
+    def __init__(self, lng: str, row) -> None:
+        self.lng = lng
+        self.row = row
+        super().__init__(page='partnership', lng=lng)
+
+    def build_content(self, lng: str) -> list:
+        self.enable_button = discord.ui.Button(style=discord.ButtonStyle.danger if self.row['enabled'] else discord.ButtonStyle.green, label=i18n(lng, 'settings.btn.disable') if self.row['enabled'] else i18n(lng, 'settings.btn.enable'))
+        self.enable_button.callback = self.enable
+
+        self.channel_select = discord.ui.ChannelSelect(
+            channel_types=[discord.ChannelType.text],
+            default_values=[discord.Object(id=self.row['channel_id'], type=discord.abc.GuildChannel)] if self.row['channel_id'] else [],
+            max_values=1,
+            disabled=not self.row['enabled']
+        )
+        self.channel_select.callback = self.change_channel
+
+        self.role_select = discord.ui.RoleSelect(
+            default_values=[discord.Object(id=self.row['ping_role_id'], type=discord.Role)] if self.row['ping_role_id'] else [],
+            min_values=0,
+            max_values=1,
+            disabled=not self.row['enabled']
+        )
+        self.role_select.callback = self.change_role
+
+        return [
+            discord.ui.Section(
+                discord.ui.TextDisplay(f"**{i18n(lng, 'settings.view_enabled')}**"),
+                accessory=self.enable_button
+            ),
+            discord.ui.TextDisplay(f"**{i18n(lng, 'settings.view_channel')}**"),
+            discord.ui.ActionRow(self.channel_select),
+            discord.ui.TextDisplay(f"**{i18n(lng, 'settings.view_mention')}**"),
+            discord.ui.ActionRow(self.role_select),
+        ]
+
+    async def enable(self, interaction: discord.Interaction) -> None:
+        if interaction.guild is None: return
+        await set_value(interaction.guild.id, 'partnership', 'enabled', not (await get_row(interaction.guild.id, 'partnership'))['enabled'])
+        await interaction.response.edit_message(view=PartnershipSettingsView(interaction.locale.value, await get_row(interaction.guild.id, 'partnership')))
+
+    async def change_channel(self, interaction: discord.Interaction) -> None:
+        if interaction.guild is None: return
+        channel =  self.channel_select.values[0]
+        await set_value(interaction.guild.id, 'partnership', 'channel_id', channel.id)
+        await interaction.response.edit_message(view=PartnershipSettingsView(interaction.locale.value, await get_row(interaction.guild.id, 'partnership')))
+
+    async def change_role(self, interaction: discord.Interaction) -> None:
+        if interaction.guild is None: return
+        role = self.role_select.values[0].id if self.role_select.values else None
+        await set_value(interaction.guild.id, 'partnership', 'ping_role_id', role)
+        await interaction.response.edit_message(view=PartnershipSettingsView(interaction.locale.value, await get_row(interaction.guild.id, 'partnership')))
+
 VIEWS = {
     'general': GeneralSettingsView,
     'welcome_messages': WelcomeMessagesSettingsView,
     'farewell_messages': FarewellMessagesSettingsView,
+    'partnership': PartnershipSettingsView,
 }
 
 class Settings(commands.Cog):
@@ -324,6 +386,7 @@ class Settings(commands.Cog):
         app_commands.Choice(name='General', value='general'),
         app_commands.Choice(name='Welcome messages', value='welcome_messages'),
         app_commands.Choice(name='Farewell messages', value='farewell_messages'),
+        app_commands.Choice(name='Partnership', value='partnership'),
     ])
     @app_commands.guild_only()
     @app_commands.default_permissions(manage_guild=True)
