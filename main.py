@@ -45,6 +45,7 @@ if args.dev:
 
 intents = discord.Intents.all()
 
+
 class Bot(commands.Bot):
     async def setup_hook(self) -> None:
         DATABASE_PATH.parent.mkdir(exist_ok=True)
@@ -71,6 +72,7 @@ class Bot(commands.Bot):
             await common.db.close()
             log.info('Database closed')
         await super().close()
+
 
 bot = Bot(command_prefix=commands.when_mentioned, intents=intents)
 

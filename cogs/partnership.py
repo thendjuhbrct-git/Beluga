@@ -12,24 +12,20 @@ INVITE_PATTERN = re.compile(
     re.IGNORECASE,
 )
 
+
 class View(discord.ui.LayoutView):
-    def __init__(self, role: discord.Role | None, link: str, lng: str) -> None:
+    def __init__(self, role: discord.Role | None, guild_name: str, lng: str) -> None:
         super().__init__()
 
         container = discord.ui.Container(
-            discord.ui.TextDisplay(f"### {i18n(lng, 'partnership.view_title')}"),
+            discord.ui.TextDisplay(f"### {i18n(lng, 'partnership.message.title')}"),
             *([discord.ui.TextDisplay(f'> {role.mention}')] if role else []),
             discord.ui.Separator(),
-            discord.ui.ActionRow(
-                discord.ui.Button(
-                    style=discord.ButtonStyle.link,
-                    label=i18n(lng, 'partnership.guild_link'),
-                    url=link,
-                )
-            )
+            discord.ui.TextDisplay(f"-# {i18n(lng, 'partnership.message.text', server=discord.utils.escape_markdown(guild_name))}"),
         )
 
         self.add_item(container)
+
 
 class Partnership(commands.Cog):
     def __init__(self, bot: commands.Bot) -> None:
@@ -42,13 +38,6 @@ class Partnership(commands.Cog):
         lng = (await get_row(message.guild.id, 'general'))['language']
         row = await get_row(message.guild.id, 'partnership')
 
-        lnks = INVITE_PATTERN.findall(message.content)
-        if not lnks: return
-
-        lnk = lnks[0]
-        if not lnk.lower().startswith('http'):
-            lnk = f'https://{lnk}'
-
         if not row['enabled']: return
 
         if row['channel_id']:
@@ -57,8 +46,20 @@ class Partnership(commands.Cog):
         else: return
 
         role = message.guild.get_role(row['ping_role_id'])
-        
-        await message.reply(view=View(role, lnk, lng), allowed_mentions=discord.AllowedMentions(users=False, roles=True, everyone=False))
+
+        lnks = INVITE_PATTERN.findall(message.content)
+        if not lnks: return
+
+        try:
+            invite = await self.bot.fetch_invite(lnks[0])
+        except discord.NotFound:
+            return
+
+        guild = invite.guild
+        if not isinstance(guild, (discord.Guild, discord.PartialInviteGuild)): return
+
+        await message.reply(view=View(role, guild.name, lng), allowed_mentions=discord.AllowedMentions(users=False, roles=True, everyone=False))
+
 
 async def setup(bot: commands.Bot) -> None:
     await bot.add_cog(Partnership(bot))

@@ -5,6 +5,7 @@ from discord.ext import commands
 
 from common import get_row
 
+
 class View(discord.ui.LayoutView):
     def __init__(self, member: discord.Member, title: str, subtitle: str, footer: str) -> None:
         super().__init__()
@@ -65,6 +66,7 @@ class Welcome(commands.Cog):
         }
 
         await channel.send(view=View(member, Template(row['title']).safe_substitute(var), Template(row['subtitle']).safe_substitute(var), Template(row['footer']).safe_substitute(var)))
+
 
 async def setup(bot: commands.Bot) -> None:
     await bot.add_cog(Welcome(bot))
