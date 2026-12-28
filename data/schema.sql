@@ -35,3 +35,11 @@ CREATE TABLE IF NOT EXISTS confession (
     enabled INTEGER NOT NULL DEFAULT 0,
     channel_id INTEGER
 );
+
+CREATE TABLE IF NOT EXISTS counting (
+    guild_id INTEGER PRIMARY KEY,
+    enabled INTEGER NOT NULL DEFAULT 0,
+    channel_id INTEGER,
+    last_number INTEGER NOT NULL DEFAULT 0,
+    last_user_id INTEGER
+);
