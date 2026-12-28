@@ -41,7 +41,7 @@ class View(discord.ui.LayoutView):
         confession = confession.replace('\n', '\n> ')
 
         container = discord.ui.Container(
-            discord.ui.TextDisplay(f"## {i18n(lng, 'confession.message.title')}"),
+            discord.ui.TextDisplay(f"### {i18n(lng, 'confession.message.title')}"),
             discord.ui.Separator(),
             discord.ui.TextDisplay(f"> {confession}"),
         )
