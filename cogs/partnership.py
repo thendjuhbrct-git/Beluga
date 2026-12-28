@@ -45,6 +45,8 @@ class Partnership(commands.Cog):
             if not isinstance(channel, discord.TextChannel): return
         else: return
 
+        if channel.id != message.channel.id: return
+
         role = message.guild.get_role(row['ping_role_id'])
 
         lnks = INVITE_PATTERN.findall(message.content)
