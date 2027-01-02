@@ -33,7 +33,7 @@ class Counting(commands.Cog):
             if row['channel_id'] != message.channel.id: return
 
             lng = (await get_row(message.guild.id, 'general'))['language']
-            txt = message.content
+            txt = message.content.replace('x', '*').replace('^', '**').replace('²', '**2')
 
             try:
                 result = self.evaluator.eval(txt)
