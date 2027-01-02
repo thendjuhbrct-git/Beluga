@@ -65,9 +65,10 @@ class Counting(commands.Cog):
                 await set_value(message.guild.id, 'counting', 'last_user_id', message.author.id)
             elif num != last_num + 1 and message.author.id != last_user:
                 await message.add_reaction('❌')
-                await message.reply(i18n(lng, 'counting.message.chain_broken', number=num))
-
+                
                 checkpoint = last_num - last_num % interval if interval > 0 else 0
+                await message.reply(i18n(lng, 'counting.message.chain_broken', number=checkpoint if checkpoint else 1))
+                
                 await set_value(message.guild.id, 'counting', 'last_number', checkpoint)
                 await set_value(message.guild.id, 'counting', 'last_user_id', None)
             elif message.author.id == last_user:
