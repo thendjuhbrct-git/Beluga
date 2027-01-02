@@ -456,6 +456,9 @@ class CountingSettingsView(BaseView):
         )
         self.channel_select.callback = self.change_channel
 
+        self.edit_checkpoint_interval = discord.ui.Button(style=discord.ButtonStyle.secondary, label=i18n(lng, 'common.button.edit'), disabled=not self.row['enabled'])
+        self.edit_checkpoint_interval.callback = self.change_checkpoint_interval
+
         return [
             discord.ui.Section(
                 discord.ui.TextDisplay(f"**{i18n(lng, 'settings.counting.enabled.label')}**"),
@@ -463,6 +466,10 @@ class CountingSettingsView(BaseView):
             ),
             discord.ui.TextDisplay(f"**{i18n(lng, 'settings.counting.channel.label')}**"),
             discord.ui.ActionRow(self.channel_select),
+            discord.ui.Section(
+                discord.ui.TextDisplay(f"**{i18n(lng, 'settings.counting.checkpoint_interval.label')}**"),
+                discord.ui.TextDisplay(f"-# {self.row['checkpoint_interval']} ({i18n(lng, 'settings.counting.checkpoint_interval.zero')})"),                accessory=self.edit_checkpoint_interval
+            ),
         ]
 
     async def enable(self, interaction: discord.Interaction) -> None:
@@ -475,6 +482,17 @@ class CountingSettingsView(BaseView):
         channel =  self.channel_select.values[0]
         await set_value(interaction.guild.id, 'counting', 'channel_id', channel.id)
         await interaction.response.edit_message(view=CountingSettingsView(interaction.locale.value, await get_row(interaction.guild.id, 'counting')))
+
+    async def change_checkpoint_interval(self, interaction: discord.Interaction) -> None:
+        if interaction.guild is None: return
+        await interaction.response.send_modal(TextModal(
+            lng=self.lng,
+            table='counting',
+            field='checkpoint_interval',
+            current=str(self.row['checkpoint_interval']),
+            max_length=200,
+            view_class=CountingSettingsView
+        ))
 
 
 VIEWS = {

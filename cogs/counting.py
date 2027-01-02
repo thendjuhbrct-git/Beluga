@@ -54,18 +54,21 @@ class Counting(commands.Cog):
             num = int(result)
             last_num = row['last_number']
             last_user = row['last_user_id']
+            interval = row['checkpoint_interval']
 
             if num == last_num + 1 and message.author.id != last_user:
                 await message.add_reaction('✅')
                 if num == 100: await message.add_reaction('💯')
+                if interval > 0 and num % interval == 0: await message.add_reaction('🚩')
 
                 await set_value(message.guild.id, 'counting', 'last_number', num)
                 await set_value(message.guild.id, 'counting', 'last_user_id', message.author.id)
             elif num != last_num + 1 and message.author.id != last_user:
                 await message.add_reaction('❌')
-                await message.reply(i18n(lng, 'counting.message.chain_broken'))
+                await message.reply(i18n(lng, 'counting.message.chain_broken', number=num))
 
-                await set_value(message.guild.id, 'counting', 'last_number', 0)
+                checkpoint = last_num - last_num % interval if interval > 0 else 0
+                await set_value(message.guild.id, 'counting', 'last_number', checkpoint)
                 await set_value(message.guild.id, 'counting', 'last_user_id', None)
             elif message.author.id == last_user:
                 await message.add_reaction('✋')

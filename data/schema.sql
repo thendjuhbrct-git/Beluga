@@ -40,6 +40,7 @@ CREATE TABLE IF NOT EXISTS counting (
     guild_id INTEGER PRIMARY KEY,
     enabled INTEGER NOT NULL DEFAULT 0,
     channel_id INTEGER,
+    checkpoint_interval INTEGER NOT NULL DEFAULT 0,
     last_number INTEGER NOT NULL DEFAULT 0,
     last_user_id INTEGER
 );
